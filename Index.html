@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>TheoOS Ultimate</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+overflow:hidden;
+background:url('https://picsum.photos/1920/1080') center/cover no-repeat;
+height:100vh;
+color:white;
+}
+
+/* LOADING */
+
+#boot{
+position:fixed;
+inset:0;
+background:black;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:99999;
+}
+
+#boot h1{
+font-size:60px;
+letter-spacing:5px;
+}
+
+.loader{
+width:300px;
+height:10px;
+background:#222;
+margin-top:20px;
+border-radius:20px;
+overflow:hidden;
+}
+
+.loader div{
+height:100%;
+width:0%;
+background:lime;
+animation:load 5s linear forwards;
+}
+
+@keyframes load{
+to{width:100%;}
+}
+
+/* TOP BAR */
+
+#topbar{
+position:fixed;
+top:0;
+left:0;
+right:0;
+height:35px;
+background:rgba(0,0,0,0.4);
+backdrop-filter:blur(10px);
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:0 15px;
+z-index:9999;
+}
+
+/* DESKTOP */
+
+#desktop{
+position:absolute;
+top:35px;
+left:0;
+right:0;
+bottom:90px;
+padding:20px;
+}
+
+/* ICONS */
+
+.icon{
+width:90px;
+text-align:center;
+margin:15px;
+cursor:pointer;
+display:inline-block;
+}
+
+.icon img{
+width:64px;
+height:64px;
+}
+
+/* DOCK */
+
+#dock{
+position:fixed;
+bottom:10px;
+left:50%;
+transform:translateX(-50%);
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(20px);
+padding:10px;
+border-radius:25px;
+display:flex;
+gap:15px;
+z-index:9999;
+}
+
+.dock-icon{
+width:60px;
+height:60px;
+cursor:pointer;
+transition:0.2s;
+}
+
+.dock-icon:hover{
+transform:scale(1.2);
+}
+
+/* WINDOWS */
+
+.window{
+position:absolute;
+width:700px;
+height:500px;
+background:rgba(30,30,30,0.9);
+backdrop-filter:blur(20px);
+border-radius:15px;
+overflow:hidden;
+resize:both;
+border:1px solid rgba(255,255,255,0.2);
+box-shadow:0 0 30px black;
+}
+
+.titlebar{
+height:40px;
+background:#111;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:0 10px;
+cursor:move;
+}
+
+.close{
+background:red;
+width:15px;
+height:15px;
+border-radius:50%;
+cursor:pointer;
+}
+
+.content{
+height:calc(100% - 40px);
+padding:10px;
+overflow:auto;
+}
+
+/* NOTEPAD */
+
+textarea{
+width:100%;
+height:100%;
+background:#111;
+color:lime;
+border:none;
+outline:none;
+padding:10px;
+font-size:16px;
+}
+
+/* SETTINGS */
+
+.setting-btn{
+padding:10px;
+margin:10px 0;
+background:#333;
+border:none;
+color:white;
+width:100%;
+cursor:pointer;
+}
+
+/* BROWSER */
+
+.browser-top{
+display:flex;
+gap:5px;
+margin-bottom:10px;
+}
+
+.browser-top input{
+flex:1;
+padding:10px;
+background:#111;
+border:none;
+color:white;
+}
+
+.browser-page{
+background:#111;
+padding:20px;
+border-radius:10px;
+}
+
+/* STORE */
+
+.app-card{
+background:#222;
+padding:15px;
+border-radius:10px;
+margin-bottom:10px;
+}
+
+.install-btn{
+margin-top:10px;
+padding:10px;
+background:lime;
+border:none;
+cursor:pointer;
+}
+
+/* CODE EDITOR */
+
+.editor{
+display:flex;
+height:100%;
+}
+
+.sidebar{
+width:200px;
+background:#111;
+padding:10px;
+overflow:auto;
+}
+
+.file{
+padding:5px;
+cursor:pointer;
+}
+
+.code-area{
+flex:1;
+display:flex;
+flex-direction:column;
+}
+
+#code{
+flex:1;
+background:#1e1e1e;
+color:#0f0;
+border:none;
+outline:none;
+padding:10px;
+font-family:Consolas;
+font-size:15px;
+}
+
+.run{
+background:lime;
+padding:10px;
+border:none;
+cursor:pointer;
+}
+
+/* TERMINAL */
+
+#terminal-output{
+height:85%;
+overflow:auto;
+background:black;
+padding:10px;
+color:lime;
+font-family:Consolas;
+}
+
+#terminal-input{
+width:100%;
+padding:10px;
+background:#111;
+color:white;
+border:none;
+}
+
+/* SURPRISE */
+
+.surprise{
+font-size:30px;
+text-align:center;
+padding-top:100px;
+animation:spin 4s linear infinite;
+}
+
+@keyframes spin{
+from{transform:rotate(0deg);}
+to{transform:rotate(360deg);}
+}
+
+</style>
+</head>
+<body>
+
+<!-- BOOT -->
+
+<div id="boot">
+<h1>TheoOS</h1>
+<div class="loader">
+<div></div>
+</div>
+<p>Inicializando sistema...</p>
+</div>
+
+<!-- TOPBAR -->
+
+<div id="topbar">
+<div>TheoOS Ultimate</div>
+<div id="datetime"></div>
+</div>
+
+<!-- DESKTOP -->
+
+<div id="desktop">
+
+<div class="icon" onclick="openApp('notepad')">
+<img src="https://cdn-icons-png.flaticon.com/512/3022/3022251.png">
+<p>Notas</p>
+</div>
+
+<div class="icon" onclick="openApp('settings')">
+<img src="https://cdn-icons-png.flaticon.com/512/3524/3524659.png">
+<p>Config</p>
+</div>
+
+<div class="icon" onclick="openApp('browser')">
+<img src="https://cdn-icons-png.flaticon.com/512/300/300221.png">
+<p>Chrome</p>
+</div>
+
+<div class="icon" onclick="openApp('store')">
+<img src="https://cdn-icons-png.flaticon.com/512/732/732228.png">
+<p>Play Story</p>
+</div>
+
+<div class="icon" onclick="openApp('vscode')">
+<img src="https://cdn-icons-png.flaticon.com/512/5968/5968282.png">
+<p>VS Code</p>
+</div>
+
+<div class="icon" onclick="openApp('engine')">
+<img src="https://cdn-icons-png.flaticon.com/512/6132/6132221.png">
+<p>Engine</p>
+</div>
+
+<div class="icon" onclick="openApp('surprise')">
+<img src="https://cdn-icons-png.flaticon.com/512/2583/2583344.png">
+<p>???</p>
+</div>
+
+</div>
+
+<!-- DOCK -->
+
+<div id="dock">
+
+<img class="dock-icon" onclick="openApp('notepad')" src="https://cdn-icons-png.flaticon.com/512/3022/3022251.png">
+
+<img class="dock-icon" onclick="openApp('browser')" src="https://cdn-icons-png.flaticon.com/512/300/300221.png">
+
+<img class="dock-icon" onclick="openApp('vscode')" src="https://cdn-icons-png.flaticon.com/512/5968/5968282.png">
+
+<img class="dock-icon" onclick="openApp('engine')" src="https://cdn-icons-png.flaticon.com/512/6132/6132221.png">
+
+</div>
+
+<script>
+
+/* BOOT */
+
+setTimeout(()=>{
+document.getElementById("boot").style.display="none";
+},5000);
+
+/* CLOCK */
+
+function updateClock(){
+let now = new Date();
+
+document.getElementById("datetime").innerHTML =
+now.toLocaleDateString()+" "+
+now.toLocaleTimeString();
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+/* OPEN APPS */
+
+let z = 100;
+
+function openApp(app){
+
+let win = document.createElement("div");
+win.className="window";
+win.style.left=Math.random()*300+"px";
+win.style.top=Math.random()*150+"px";
+win.style.zIndex=++z;
+
+let content="";
+
+if(app==="notepad"){
+content=`
+<textarea placeholder="Digite suas notas..."></textarea>
+`;
+}
+
+if(app==="settings"){
+content=`
+<h2>Configurações</h2>
+
+<button class="setting-btn" onclick="document.body.style.background='black'">
+Modo Escuro
+</button>
+
+<button class="setting-btn" onclick="document.body.style.background='blue'">
+Modo Azul
+</button>
+
+<button class="setting-btn" onclick="alert('TheoOS atualizado!')">
+Atualizar Sistema
+</button>
+`;
+}
+
+if(app==="browser"){
+content=`
+<div class="browser-top">
+<input id="search" placeholder="Pesquisar...">
+<button onclick="searchBrowser()">Buscar</button>
+</div>
+
+<div class="browser-page" id="browserPage">
+Bem vindo ao Theo Chrome
+</div>
+`;
+}
+
+if(app==="store"){
+content=`
+<h2>Mini Play Story</h2>
+
+<div class="app-card">
+<h3>Momets</h3>
+<p>Rede social oficial</p>
+<button class="install-btn">Instalar</button>
+</div>
+
+<div class="app-card">
+<h3>Mit Powers</h3>
+<p>Poderes especiais</p>
+<button class="install-btn">Instalar</button>
+</div>
+
+<div class="app-card">
+<h3>World Maps</h3>
+<p>Mapas do mundo</p>
+<button class="install-btn">Instalar</button>
+</div>
+
+<div class="app-card">
+<h3>MCD BOT</h3>
+<p>IA inteligente</p>
+<button class="install-btn">Instalar</button>
+</div>
+`;
+}
+
+if(app==="vscode"){
+content=`
+<div class="editor">
+
+<div class="sidebar">
+<h3>Arquivos</h3>
+
+<div class="file">index.html</div>
+<div class="file">style.css</div>
+<div class="file">script.js</div>
+
+<button onclick="newFile()">+ Novo Arquivo</button>
+</div>
+
+<div class="code-area">
+<textarea id="code">
+console.log("TheoOS");
+</textarea>
+
+<button class="run" onclick="runCode()">
+Executar
+</button>
+</div>
+
+</div>
+`;
+}
+
+if(app==="engine"){
+content=`
+<h2>Engine JS/Python</h2>
+
+<div id="terminal-output">
+Theo Engine iniciada...
+</div>
+
+<input id="terminal-input"
+placeholder="Digite um comando"
+onkeydown="terminal(event)">
+`;
+}
+
+if(app==="surprise"){
+content=`
+<div class="surprise">
+🚀 THEO AI CORE 🚀
+<br><br>
+Sistema secreto ativado
+</div>
+`;
+}
+
+win.innerHTML=`
+<div class="titlebar">
+<span>${app}</span>
+<div class="close"></div>
+</div>
+
+<div class="content">
+${content}
+</div>
+`;
+
+document.body.appendChild(win);
+
+/* CLOSE */
+
+win.querySelector(".close").onclick=()=>{
+win.remove();
+}
+
+/* DRAG */
+
+drag(win);
+
+}
+
+/* DRAG SYSTEM */
+
+function drag(win){
+
+let title = win.querySelector(".titlebar");
+
+let offsetX=0;
+let offsetY=0;
+let drag=false;
+
+title.onmousedown=(e)=>{
+drag=true;
+offsetX=e.clientX-win.offsetLeft;
+offsetY=e.clientY-win.offsetTop;
+win.style.zIndex=++z;
+}
+
+document.onmouseup=()=>{
+drag=false;
+}
+
+document.onmousemove=(e)=>{
+if(!drag)return;
+
+win.style.left=e.clientX-offsetX+"px";
+win.style.top=e.clientY-offsetY+"px";
+}
+
+}
+
+/* BROWSER */
+
+function searchBrowser(){
+
+let q=document.getElementById("search").value.toLowerCase();
+
+let page=document.getElementById("browserPage");
+
+if(q.includes("momets")){
+page.innerHTML="<h1>Momets</h1><p>Rede social oficial.</p>";
+}
+
+else if(q.includes("mit")){
+page.innerHTML="<h1>Mit Powers</h1><p>Sistema de poderes.</p>";
+}
+
+else if(q.includes("world")){
+page.innerHTML="<h1>World Maps</h1><p>Mapa mundial.</p>";
+}
+
+else{
+page.innerHTML="<h1>Nenhum resultado</h1>";
+}
+
+}
+
+/* VSCODE */
+
+function runCode(){
+
+let code=document.getElementById("code").value;
+
+try{
+eval(code);
+alert("Código executado!");
+}
+catch(e){
+alert(e);
+}
+
+}
+
+function newFile(){
+
+alert("Novo arquivo criado!");
+
+}
+
+/* TERMINAL */
+
+function terminal(e){
+
+if(e.key==="Enter"){
+
+let input=document.getElementById("terminal-input");
+
+let out=document.getElementById("terminal-output");
+
+let cmd=input.value;
+
+out.innerHTML+=`<br>> ${cmd}`;
+
+if(cmd==="help"){
+out.innerHTML+=`
+<br>
+Comandos:
+<br>
+help
+<br>
+python
+<br>
+js
+<br>
+clear
+`;
+}
+
+else if(cmd==="python"){
+out.innerHTML+="<br>Python Engine carregada";
+}
+
+else if(cmd==="js"){
+out.innerHTML+="<br>JavaScript Engine carregada";
+}
+
+else if(cmd==="clear"){
+out.innerHTML="";
+}
+
+else{
+out.innerHTML+="<br>Comando desconhecido";
+}
+
+input.value="";
+
+out.scrollTop=out.scrollHeight;
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
